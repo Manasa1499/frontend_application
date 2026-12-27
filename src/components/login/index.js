@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import {
   Avatar,
   Typography,
@@ -19,17 +19,23 @@ const Login = (props) => {
   const navigate = useNavigate();
   const { setCurrentTab } = props;
 
+  useEffect(() => {
+    localStorage.clear();
+  }, []);
+
   const handleSubmit = async (e) => {
     console.log({ email, password });
     try {
-      const resp = await postAPI("/login", { email, password });
+      const resp = await postAPI("/login", { email, password }, "POST");
       const userData = await resp.json();
       if (resp.status === 200 && !_.isEmpty(userData.user)) {
         toast.success("Login successful!");
         localStorage.setItem("user", JSON.stringify(userData.user));
         localStorage.setItem("authToken", JSON.stringify(userData.token));
-        navigate("/productlist");
-        setCurrentTab("/productlist");
+        // setTimeout(() => {
+          navigate("/productlist");
+          setCurrentTab("/productlist");
+        // }, 1000);
       } else {
         toast.error(userData.result);
       }

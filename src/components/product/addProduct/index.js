@@ -1,5 +1,7 @@
 import { useState } from "react";
+import { toast } from "react-toastify";
 import "../index.css";
+import { postAPI } from "../../../api";
 
 const AddProduct = () => {
   const [formData, setFormData] = useState({
@@ -14,17 +16,19 @@ const AddProduct = () => {
     setFormData((prev) => ({ ...prev, [name]: value }));
   };
 
-  const handleAddProduct = () => {
+  const handleAddProduct = async () => {
     const user = JSON.parse(localStorage.getItem("user"));
     const productData = { ...formData, userId: user._id };
-    const token = "bearer "+JSON.parse(localStorage.getItem("authToken"));
-    fetch("http://localhost:5000/add-product", {
-      method: "POST",
-      headers: { "Content-Type": "application/json", authorization: token },
-      body: JSON.stringify(productData),
-    }).then(() => {
-      setFormData({ name: "", price: "", category: "", company: "" });
-    });
+
+    try {
+      const resp = await postAPI("/add-product", productData , "POST");
+      if (resp.status === 201) {
+        setFormData({ name: "", price: "", category: "", company: "" });
+        toast.success("Product added successfully!");
+      }
+    } catch (err) {
+      toast.error("Something went wrong, Please check the server connection");
+    }
   };
 
   return (
