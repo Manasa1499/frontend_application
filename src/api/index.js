@@ -1,20 +1,24 @@
 const BASE_URL = "http://localhost:5000";
 const token = "bearer " + JSON.parse(localStorage.getItem("authToken"));
 
-export const fetchAPI = async (endpoint) => {
+console.log({ token });
+
+const getToken = () => "bearer " + JSON.parse(localStorage.getItem("authToken"));
+
+export const fetchAPI = async (endpoint, method) => {
   try {
     const response = await fetch(`${BASE_URL}${endpoint}`, {
-      method: "GET",
+      method,
       headers: {
         "Content-Type": "application/json",
-        authorization: token,
+        authorization: getToken(),
       },
     });
 
-    if (!response.ok) {
-      const errorData = await response.json();
-      throw new Error(errorData.message || "API Error");
-    }
+    // if (!response.ok) {
+    //   const errorData = await response.json();
+    //   throw new Error(errorData.message || "API Error");
+    // }
 
     return await response.json();
   } catch (error) {
@@ -23,10 +27,10 @@ export const fetchAPI = async (endpoint) => {
   }
 };
 
-export const postAPI = async (endpoint, body = null) => {
+export const postAPI = async (endpoint, body = null, method) => {
   try {
     const response = await fetch(`${BASE_URL}${endpoint}`, {
-      method: "POST",
+      method,
       headers: {
         "Content-Type": "application/json",
         authorization: token,
@@ -34,10 +38,10 @@ export const postAPI = async (endpoint, body = null) => {
       body: body ? JSON.stringify(body) : null,
     });
 
-    if (!response.ok) {
-      const errorData = await response.json();
-      throw new Error(errorData.message || "API Error");
-    }
+    // if (!response.ok) {
+    //   const errorData = await response.json();
+    //   throw new Error(errorData.message || "API Error");
+    // }
 
     return response;
   } catch (error) {

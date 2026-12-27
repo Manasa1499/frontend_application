@@ -1,50 +1,49 @@
 import { useEffect, useState } from "react";
 import "../index.css";
+import { fetchAPI } from "../../../api";
+import { toast } from "react-toastify";
 
 const ProductList = () => {
   const [products, setProducts] = useState([]);
+
+  console.log({ products  });
+  
 
   useEffect(() => {
     getProductData();
   }, []);
 
-  const token = "bearer "+JSON.parse(localStorage.getItem("authToken"));
-
-  const getProductData = async () => {
-    const resp = await fetch("http://localhost:5000/products", {
-      headers: {
-        authorization: token,
-      },
-    });
-    const data = await resp.json();
-    console.log({ data });
-    setProducts(data);
-  };
-
-  const deleteProduct = (id) => {
-    fetch(`http://localhost:5000/deleteProduct/${id}`, {
-      method: "Delete",
-      headers: {
-        authorization: token,
-      },
-    }).then(async (resp) => {
-      const data = await resp.json();
-      console.log({ data });
-      getProductData();
-    });
-  };
-
-  const handleSearch = async (event) => {
-    const key = event.target.value;
-
-    if (key) {
-      const resp = await fetch(`http://localhost:5000/search/${key}`, {
-        headers: {
-          authorization: token,
-        },
+  const getProductData = () => {
+    try {
+      fetchAPI("/products", "GET").then((resp) => {
+        setProducts(resp);
       });
-      const data = await resp.json();
-      setProducts(data);
+    } catch (err) {
+      toast.error("Something went wrong, Please check the server connection");
+    }
+  };
+
+  const deleteProduct = async (id) => {
+    try {
+      fetchAPI(`/deleteProduct/${id}`, "Delete").then(() => {
+        toast.success("Product deleted successfully!");
+        getProductData();
+      });
+    } catch (err) {
+      toast.error("Something went wrong, Please check the server connection");
+    }
+  };
+
+  const handleSearch = (event) => {
+    const key = event.target.value;
+    if (key) {
+      try {
+        fetchAPI(`/search/${key}`, "GET").then((resp) => {
+          setProducts(resp);
+        });
+      } catch (err) {
+        toast.error("Something went wrong, Please check the server connection");
+      }
     } else {
       getProductData();
     }

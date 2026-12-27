@@ -13,7 +13,7 @@ const Signup = () => {
 
   const handleSubmit = async () => {
     try {
-      const resp = await postAPI("/signup", { name, email, password });
+      const resp = await postAPI("/signup", { name, email, password }, "POST");
       const data = await resp.json();
       if (!_.isEmpty(data.name) && !_.isEmpty(data.email)) {
         navigate("/login");

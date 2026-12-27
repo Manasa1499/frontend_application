@@ -1,6 +1,8 @@
 import { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import "../index.css";
+import { fetchAPI, postAPI } from "../../../api";
+import { toast } from "react-toastify";
 
 const UpdateProduct = () => {
   const [formData, setFormData] = useState({
@@ -17,20 +19,18 @@ const UpdateProduct = () => {
   }, []);
 
   const getProductDetails = async () => {
-    const token = "bearer "+JSON.parse(localStorage.getItem("authToken"));
-    const resp = await fetch("http://localhost:5000/productById/" + params.id, {
-      headers: {
-        authorization: token,
-      },
-    });
-    const data = await resp.json();
-    setFormData({
-      name: data.name,
-      price: data.price,
-      category: data.category,
-      company: data.company,
-      userId: data.userId,
-    });
+    try {
+      const data = await fetchAPI(`/productById/${params.id}`, "GET");
+      setFormData({
+        name: data.name,
+        price: data.price,
+        category: data.category,
+        company: data.company,
+        userId: data.userId,
+      });
+    } catch (err) {
+      toast.error("Something went wrong, Please check the server connection");
+    }
   };
 
   const handleChange = (e) => {
@@ -39,15 +39,18 @@ const UpdateProduct = () => {
   };
 
   const handleUpdateProduct = () => {
-    const token = "bearer "+JSON.parse(localStorage.getItem("authToken"));
-    fetch("http://localhost:5000/updateProduct/" + params.id, {
-      method: "Put",
-      headers: { "Content-Type": "application/json", authorization: token },
-      body: JSON.stringify(formData),
-    }).then(() => {
-      setFormData({ name: "", price: "", category: "", company: "" });
-      navigate("/productlist");
-    });
+    try {
+      postAPI(`/updateProduct/${params.id}`, formData, "Put").then((res) => {
+
+        console.log({ res });
+        
+        toast.success("Product updated successfully!");
+        setFormData({ name: "", price: "", category: "", company: "" });
+        navigate("/productlist");
+      });
+    } catch (err) {
+      toast.error("Something went wrong, Please check the server connection");
+    }
   };
 
   return (

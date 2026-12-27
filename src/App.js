@@ -1,44 +1,45 @@
 import "./App.css";
 import { BrowserRouter as Router } from "react-router-dom";
 import { useEffect, useState } from "react";
-import { ToastContainer } from "react-toastify";
+import { toast, ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
 import NavBar from "./components/nav";
 import Main from "./components/maincontent";
 import Footer from "./components/footer";
+import { fetchAPI } from "./api";
 
 function App() {
   const [currentTab, setCurrentTab] = useState();
   const user = JSON.parse(localStorage.getItem("user"));
   let isAuthenticated = user?.email ? true : false;
 
+  console.log({ currentTab });
+
   useEffect(() => {
     const validateToken = async () => {
       const token = JSON.parse(localStorage.getItem("authToken"));
       try {
         if (token) {
-          const res = await fetch("http://localhost:5000/validate-token", {
-            method: "GET",
-            headers: {
-              authorization: `bearer ${token}`,
-            },
-          });
-
-          if (res.status !== 200) {
-            localStorage.clear();
-            setCurrentTab("/");
+          const res = await fetchAPI("/validate-token", "GET");
+          if (res.message !== "Valid token") {
+            clearLocalStorage();
+            toast.error("Invalid or expired token");
           }
         } else {
-          localStorage.clear();
-          setCurrentTab("/");
+          clearLocalStorage();
         }
       } catch (err) {
-        localStorage.clear();
-        setCurrentTab("/");
+        clearLocalStorage();
+        // toast.error("Something went wrong, Please check the server connection");
       }
     };
     validateToken();
   }, []);
+
+  function clearLocalStorage() {
+    localStorage.clear();
+    setCurrentTab("/");
+  }
 
   return (
     <div className="App">
